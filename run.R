@@ -14,8 +14,7 @@ parser$add_argument("--name", dest = "name")
 
 # parameters
 parser$add_argument("--dataset_name", dest = "dataset_name", type = "character",
-                    help = "name of the dataset", 
-                    choices = c("sc-mix", "be1", "cb", "1.3m", "hao2021"), required = TRUE)
+                    help = "name of the dataset", required = TRUE)
 parser$add_argument("--output", action = "append", default = list(),
                     help = "Repeatable: key=path")
 
@@ -23,6 +22,9 @@ args <- parser$parse_args()
 
 output <- setNames(sub("^[^=]*=", "", args$output), 
                    sub("=.*$", "", args$output))
+
+# assertion
+stopifnot(args$dataset_name %in% c("sc-mix", "be1", "cb", "1.3m") | grepl("hao2021", args$dataset_name))
 
 # logging
 cat(sprintf("Full command: %s\n", paste(commandArgs(trailingOnly = FALSE), collapse = " ")))
