@@ -187,6 +187,7 @@ sce <- sce[, !is.na(colData(sce)$clusters.truth)]
 
 # write outputs
 # h5ad ----------------------------------------------------------------------
+assays(sce, withDimnames = FALSE) <- assays(sce)
 adata <- as_AnnData(sce, x_mapping = "counts")   
 write_h5ad(adata, path = output[["data_h5ad"]])
 # ground truth clusters -----------------------------------------------------
