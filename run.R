@@ -121,7 +121,7 @@ if (args$dataset_name == "sc-mix") {
   metadata(sce)$qc_thresholds <- make_qc_df(
     nFeature_min = 200, nFeature_max = 8000,
     nCount_max = 100000,
-    percent_mt_max = 30
+    percent_mt_max = 85
   )
   
 } else if (args$dataset_name == "be1") {
