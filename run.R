@@ -117,6 +117,12 @@ if (args$dataset_name == "sc-mix") {
 
   # use provided cell line annotations as ground-truth labels
   colData(sce)$clusters.truth <- sce$celltype.l2
+
+  metadata(sce)$qc_thresholds <- make_qc_df(
+    nFeature_min = 200, nFeature_max = 8000,
+    nCount_max = 100000,
+    percent_mt_max = 30
+  )
   
 } else if (args$dataset_name == "be1") {
   library(DropletUtils)
