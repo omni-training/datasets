@@ -149,6 +149,7 @@ if (args$dataset_name == "sc-mix") {
     DataType = "cord_blood", modes = "*", dry.run = FALSE, version = "1.0.0",
     DataClass = "SingleCellExperiment"
   )
+  counts(sce) <- as(counts(sce), 'dgCMatrix') # make sparse
 
   # keep human genes and drop the "HUMAN_" prefix for consistency
   gene_m <- grep("^HUMAN_", rownames(sce), value = TRUE)
