@@ -15,7 +15,7 @@ parser$add_argument("--name", dest = "name")
 # parameters
 parser$add_argument("--dataset_name", dest = "dataset_name", type = "character",
                     help = "name of the dataset", 
-                    choices = c("sc-mix", "be1", "cb", "1.3m"), required = TRUE)
+                    choices = c("sc-mix", "be1", "cb", "1.3m", "hao2021"), required = TRUE)
 parser$add_argument("--output", action = "append", default = list(),
                     help = "Repeatable: key=path")
 
@@ -80,6 +80,42 @@ if (args$dataset_name == "sc-mix") {
     nCount_max = 60000,
     percent_mt_max = 10
   )
+} else if (grepl("hao2021",args$dataset_name)) {
+
+  # idea is to subset hao2021_X to X cells
+  url <- "https://omnibenchmark.mls.uzh.ch/datasets/hao2021/hao2021.h5ad"
+  bn <- basename(url)
+  raw_path <- file.path(tempdir(), bn)
+  if (!file.exists(raw_path)) {
+    download.file(url, destfile = raw_path)
+  }
+
+  n_cells <- as.integer(strsplit(args$dataset_name, "_")[[1]][2])
+
+  sce <- read_h5ad(raw_path, as = "SingleCellExperiment")
+  # should be
+  # class: SingleCellExperiment 
+  # dim: 20264 161764 
+  # metadata(0):
+  # assays(2): corrected_counts XA
+
+  # set counts, trim
+  counts(sce) <- assay(sce, "corrected_counts")
+  assay(sce,"X") <- NULL
+  assay(sce,"corrected_counts") <- NULL
+
+  # subsample
+  set.seed(42)
+  s <- sample(seq_len(ncol(sce)), n_cells)
+  sce <- sce[,s]
+ 
+  if(!is(counts(sce), "dgCMatrix"))
+    counts(sce) <- as(counts(sce), 'dgCMatrix') # make sparse
+  file.remove(raw_path)
+
+  # use provided cell line annotations as ground-truth labels
+  colData(sce)$clusters.truth <- sce$celltype.l2
+  
 } else if (args$dataset_name == "be1") {
   library(DropletUtils)
   library(GEOquery)
