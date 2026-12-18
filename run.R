@@ -6,6 +6,9 @@ suppressPackageStartupMessages({
   library(SingleCellExperiment)
 })
 
+# allow time for large downloads (R default is 60 seconds per file)
+options(timeout = 3600)
+
 parser <- ArgumentParser(description = "Benchmarking entrypoint")
 
 # dummy args (old API)
@@ -55,7 +58,6 @@ make_qc_df <- function(
 
 if (args$dataset_name == "sc-mix") {
   # download processed scMixology dataset
-  options(timeout=180)
   #url <- "https://github.com/LuyiTian/sc_mixology/raw/refs/heads/master/data/sincell_with_class_5cl.RData"
   url <- "https://omnibenchmark.mls.uzh.ch/datasets/sc-mix/sincell_with_class_5cl.RData"
   #url <- "file:///Users/mark/projects/omb/omni-training/sincell_with_class_5cl.RData" # for local
@@ -138,7 +140,7 @@ if (args$dataset_name == "sc-mix") {
 
   # collect compressed matrix/feature/barcode files across samples
   #raw_dir <- file.path(args$output_dir, gse_id)
-  raw_dir <- file.path(temp_dir(), gse_id)
+  raw_dir <- file.path(tempdir(), gse_id)
   files <- list.files(
     raw_dir,
     pattern = "\\.(mtx|tsv)\\.gz$", full.names = TRUE
